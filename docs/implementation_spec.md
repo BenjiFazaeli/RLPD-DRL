@@ -133,8 +133,11 @@ written per `docs/issue_style_guide.md`.
   `$RLPD_DATA_DIR/awac-data` (not the home path the reference uses).
   Fallback: OGBench single-task. Minari is not used.
 - Simulation runs on CPU; GPU nodes host the agent-batched learner.
-  GPU jobs pin l40s, a100, or a40 (the CUDA 13 torch wheels do not
-  support the oldest cluster cards; see `docs/feasibility.md`).
+  GPU jobs request the cluster's cuda13 node feature, which excludes
+  the cards the CUDA 13 torch wheels do not support (see
+  `docs/feasibility.md`). The card type is otherwise free: arms being
+  compared always share one device because they train in one batched
+  process.
 - Port validation: a baseline-only (lam = 0) canary on antmaze-umaze-v2
   is compared against the published RLPD learning curve before any
   failure-aware result is trusted.

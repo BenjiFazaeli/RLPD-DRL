@@ -3,8 +3,10 @@
 Builds sbatch invocations for the jobs in
 ``docs/implementation_spec.md`` section 9, passing every path as a
 command-line argument (never in #SBATCH lines) and honoring
-RLPD_SLURM_ACCOUNT and RLPD_GPU_PARTITION when set. GPU jobs pin a
-card type the CUDA 13 torch wheels support (``docs/feasibility.md``).
+RLPD_SLURM_ACCOUNT and RLPD_GPU_PARTITION when set. GPU jobs request
+the cuda13 node feature, which excludes the cards the CUDA 13 torch
+wheels do not support (``docs/feasibility.md``); arms being compared
+always share one device because they train in one batched process.
 The lambda sweep J8 submits one job per lambda value, each four seeds,
 which together form the 2 x 4 row of the matrix.
 """
@@ -89,7 +91,11 @@ def _sbatch_command(
         "sbatch",
         "--partition",
         os.environ.get("RLPD_GPU_PARTITION", args.partition),
-        f"--gres=gpu:{args.gpu_type}:1",
+        "--gres=gpu:1"
+        if args.gpu_type == "any"
+        else f"--gres=gpu:{args.gpu_type}:1",
+        "--constraint",
+        "cuda13",
         "--cpus-per-task",
         str(args.cpus),
         "--mem",
@@ -124,9 +130,11 @@ def main() -> None:
     parser.add_argument("--partition", default="coc-gpu")
     parser.add_argument(
         "--gpu-type",
-        default="l40s",
-        choices=("l40s", "a100", "a40"),
-        help="Card types the CUDA 13 torch wheels support.",
+        default="any",
+        choices=("any", "l40s", "a100", "a40"),
+        help="Pin a card type, or any card on a cuda13 node. The "
+        "constraint excludes the cards the CUDA 13 torch wheels do "
+        "not support.",
     )
     parser.add_argument("--cpus", type=int, default=9)
     parser.add_argument("--mem", default="48G")
