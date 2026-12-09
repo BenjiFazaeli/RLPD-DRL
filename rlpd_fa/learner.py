@@ -116,6 +116,15 @@ class RLPDLearner:
         )
         self.temp_opt = torch.optim.Adam([self.log_temp], lr=cfg.temp_lr)
 
+        if cfg.compile_update:
+            # The critic step runs utd_ratio times per environment step
+            # and dominates wall time; tracing it fuses the many small
+            # kernels the batched ensembles emit without reordering the
+            # update itself.
+            self._update_critic = torch.compile(  # type: ignore[method-assign]
+                self._update_critic
+            )
+
     def _dist(self, obs: torch.Tensor) -> distributions.TanhNormal:
         """Runs the actor on observations of shape [S, N, obs_dim]."""
         feats = self.actor_trunk(obs)

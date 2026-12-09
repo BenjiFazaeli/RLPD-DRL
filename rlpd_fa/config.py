@@ -63,6 +63,10 @@ class TrainConfig:
             term.
         horizon: Failure-label window H in steps.
         include_bc_data: Whether Adroit binary tasks include BC data.
+        compile_update: Whether torch.compile wraps the critic update.
+            The traced step runs the same operations, so this is a
+            throughput knob, not an algorithm change; it defaults off
+            and stays off for benchmark jobs until validated.
         device: Torch device string.
         job_id: Identifier for the results subdirectory.
         results_dir: Results root; empty means $RLPD_RESULTS_DIR.
@@ -104,6 +108,7 @@ class TrainConfig:
     # Failure-aware settings from implementation spec sections 5 and 7.
     horizon: int = 20
     include_bc_data: bool = True
+    compile_update: bool = False
     device: str = "cuda"
     job_id: str = "dev"
     results_dir: str = ""
@@ -177,6 +182,11 @@ class TrainConfig:
             "--job-id", default="dev", help="Results subdirectory name."
         )
         parser.add_argument(
+            "--compile",
+            action="store_true",
+            help="Wrap the critic update in torch.compile.",
+        )
+        parser.add_argument(
             "--device", default="cuda", help="Torch device string."
         )
         args = parser.parse_args(argv)
@@ -194,5 +204,6 @@ class TrainConfig:
             arms=tuple(arms),
             max_steps=args.max_steps,
             job_id=args.job_id,
+            compile_update=args.compile,
             device=args.device,
         )
