@@ -77,27 +77,17 @@ transition enters a failed state.
 
 ## Simulation benchmarks
 
-The main benchmark will be selected after a short simulator feasibility
-study. Section 5 of `docs/implementation_spec.md` records the candidates
-and will record the decision. The candidates follow in order of
-preference.
-
-1. The preferred candidate is one
-   [Adroit](https://robotics.farama.org/envs/adroit_hand/) manipulation
-   task, which is door, relocate, or pen, simulated in parallel on a
-   graphics processing unit through
-   [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp), with
-   an offline dataset that we generate ourselves from scripted, noisy,
-   random, and failing behavior.
-2. The contingency is the same Adroit task on ordinary
-   [MuJoCo](https://github.com/google-deepmind/mujoco), vectorized
-   across processor cores, if MuJoCo Warp integration proves too
-   expensive.
-3. The third choice is the AntMaze suite from
-   [D4RL](https://github.com/Farama-Foundation/D4RL), which stands for
-   Datasets for Deep Data Driven Reinforcement Learning, with its
-   original datasets, optionally joined by the Adroit pen task with its
-   demonstration data.
+The main benchmark is the AntMaze suite from
+[D4RL](https://github.com/Farama-Foundation/D4RL), which stands for
+Datasets for Deep Data Driven Reinforcement Learning, with its original
+datasets, optionally joined by the Adroit pen task with its
+demonstration data. We chose it to stay directly comparable to the
+published RLPD results, and a baseline canary run on the smallest maze
+is compared against the published learning curve before any extension
+result is trusted. A simulator feasibility study of a GPU accelerated
+alternative preceded the decision and is recorded in
+`docs/feasibility.md`. Simulation runs on processor cores, and the
+graphics processing unit hosts the batched learner.
 
 A separate environment with a point mass in two dimensions and an
 explicit hazard region accompanies the educational notebook. It is a

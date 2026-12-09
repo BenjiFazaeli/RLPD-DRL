@@ -60,3 +60,13 @@ remains the working contingency since the same gymnasium environment
 backs both. The door task is recommended over relocate and pen because
 it loaded cleanly, its progress is interpretable, and its failure event
 can be defined from the handle and door state.
+
+## Decision
+
+The project owner reviewed this study on 2026 December 8 and chose the
+original D4RL AntMaze benchmark instead, valuing direct comparability
+with the published RLPD results over simulation throughput. The MuJoCo
+Warp path is shelved. The measurement script and the warp extra remain
+in the repository as the record of this study, and the card pinning
+finding above still applies to the training jobs, which keep the learner
+on a graphics device while simulation runs on processor cores.

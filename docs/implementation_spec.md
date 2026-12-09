@@ -124,22 +124,20 @@ written per `docs/issue_style_guide.md`.
   - Per-agent losses are summed, with plain Adam on the stacked parameters
     and no global gradient clipping, so agents stay independent.
   - Each agent has its own environment, online buffer, and random stream.
-- Benchmark: decided after a simulator feasibility spike and recorded
-  here once chosen. Candidates:
-  - one Adroit task (door, relocate, or pen) on MuJoCo Warp GPU-parallel
-    simulation, with a self-generated offline dataset (scripted, noisy,
-    random, and deliberately failing behavior, with composition and
-    generation metadata recorded);
-  - the same Adroit task on CPU-vectorized MuJoCo, the contingency if
-    MuJoCo Warp integration proves disproportionately expensive;
-  - original D4RL antmaze-{umaze, umaze-diverse, medium-play,
-    medium-diverse, large-play, large-diverse}-v2 through d4rl and
-    mujoco-py, optionally Adroit pen-binary-v0 with the AWAC data stored
-    in `$RLPD_DATA_DIR/awac-data` (not the home path the reference
-    uses); fallback OGBench single-task. Minari is not used.
-  Benchmark-specific work waits for the spike. The agent batching,
-  learner, failure predictor, and point-mass environment do not depend
-  on it and proceed in parallel.
+- Benchmark (decided 2026-12-08, after the study in
+  `docs/feasibility.md`): original D4RL antmaze-{umaze, umaze-diverse,
+  medium-play, medium-diverse, large-play, large-diverse}-v2 through
+  d4rl and mujoco-py with the original datasets, to stay directly
+  comparable to the published RLPD results. Optional second task:
+  Adroit pen-binary-v0 with the AWAC data stored in
+  `$RLPD_DATA_DIR/awac-data` (not the home path the reference uses).
+  Fallback: OGBench single-task. Minari is not used.
+- Simulation runs on CPU; GPU nodes host the agent-batched learner.
+  GPU jobs pin l40s, a100, or a40 (the CUDA 13 torch wheels do not
+  support the oldest cluster cards; see `docs/feasibility.md`).
+- Port validation: a baseline-only (lam = 0) canary on antmaze-umaze-v2
+  is compared against the published RLPD learning curve before any
+  failure-aware result is trusted.
 - Arms are per-agent coefficients (lam, shaping_coef):
   - baseline (0, 0);
   - failure-aware (lam > 0, 0);
@@ -225,9 +223,6 @@ The plotting script accepts several results directories, so each
 person's results can be combined.
 
 ## 9. Run matrix
-
-This matrix is written for the D4RL candidate in section 5 and will be
-rewritten if the feasibility spike selects an Adroit task instead.
 
 | Job | Task | Agents (arms x seeds) | Steps | Submitted by |
 |---|---|---|---|---|
