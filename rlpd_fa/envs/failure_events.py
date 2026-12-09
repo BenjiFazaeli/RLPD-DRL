@@ -5,7 +5,9 @@ Failure events are pure functions of state and never terminate episodes
 flipped when uprightness ``1 - 2 * (qx^2 + qy^2) < 0`` computed from the
 torso quaternion (w, x, y, z) at ``qpos[3:7]``, and the Adroit pen counts
 as dropped when the pen height falls below the threshold used by the
-environment's own reward code.
+environment's own reward code. The AntMaze observation starts with the
+full qpos, so the quaternion also sits at ``obs[3:7]``; the adapter test
+verifies that equality against the simulator state.
 """
 
 from collections.abc import Callable
@@ -13,17 +15,23 @@ from collections.abc import Callable
 import numpy as np
 
 
-def antmaze_flipped(qpos: np.ndarray) -> bool:
+def antmaze_flipped(state: np.ndarray) -> np.ndarray:
     """Reports whether the ant torso is flipped past horizontal.
 
     Args:
-        qpos: Float array of generalized positions with the torso
-            quaternion (w, x, y, z) at indices 3:7.
+        state: Float array of shape [..., >= 7]; an AntMaze observation
+            or qpos vector with the torso quaternion (w, x, y, z) at
+            indices 3:7.
 
     Returns:
-        True when uprightness ``1 - 2 * (qx^2 + qy^2)`` is negative.
+        Bool array of shape [...]; True where uprightness
+        ``1 - 2 * (qx^2 + qy^2)`` is negative.
     """
-    raise NotImplementedError
+    state = np.asarray(state)
+    qx = state[..., 4]
+    qy = state[..., 5]
+    uprightness = 1.0 - 2.0 * (qx**2 + qy**2)
+    return uprightness < 0.0
 
 
 def pen_dropped(env) -> bool:
@@ -35,21 +43,29 @@ def pen_dropped(env) -> bool:
 
     Returns:
         True when the pen height is below the drop threshold.
+
+    Raises:
+        NotImplementedError: The optional pen-binary task is not wired
+            up yet; it follows once the AntMaze pipeline is validated.
     """
-    raise NotImplementedError
+    raise NotImplementedError(
+        "pen-binary support follows after AntMaze validation."
+    )
 
 
-def failed_state_fn(task: str) -> Callable[..., bool]:
-    """Returns the failure predicate for a task.
+def failed_state_fn(task: str) -> Callable[[np.ndarray], np.ndarray]:
+    """Returns the observation-based failure predicate for a task.
 
     Args:
         task: Environment name.
 
     Returns:
-        A callable evaluating the task's failure predicate on the
-        current state.
+        A callable mapping observations of shape [..., obs_dim] to bool
+        arrays of shape [...].
 
     Raises:
         ValueError: If the task has no failure predicate.
     """
-    raise NotImplementedError
+    if task.startswith("antmaze"):
+        return antmaze_flipped
+    raise ValueError(f"No failure predicate is defined for {task!r}.")
