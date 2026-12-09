@@ -25,6 +25,7 @@ d4rl = [
     "mujoco-py>=2.1,<2.2",
     "patchelf",
     "d4rl",
+    "mjrl",
 ]
 warp = [
     "mujoco-warp",
@@ -68,6 +69,12 @@ testpaths = ["tests"]
 
 [tool.uv.sources]
 d4rl = { git = "https://github.com/Farama-Foundation/D4RL" }
+# First half of the Adroit route from the reference README. The second
+# half, the mj_envs fork that registers pen-binary-v0, only works as an
+# editable install from a recursive clone (its setup.py packages no XML
+# assets, Adroit meshes, or the mj_envs.utils directory), so
+# scripts/setup_env.sh installs it instead of this table.
+mjrl = { git = "https://github.com/aravindr93/mjrl" }
 
 # D4RL's own metadata drags in dm_control and mjrl, which AntMaze does
 # not need; this override keeps the install to what the mazes use.
