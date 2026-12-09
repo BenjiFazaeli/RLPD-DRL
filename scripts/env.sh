@@ -32,7 +32,9 @@ export RLPD_SCRATCH
 
 export UV_CACHE_DIR="$RLPD_SCRATCH/uv-cache"
 export UV_PYTHON_INSTALL_DIR="$RLPD_SCRATCH/uv-python"
-export UV_PROJECT_ENVIRONMENT="$RLPD_SCRATCH/venv"
+if [ -z "${UV_PROJECT_ENVIRONMENT:-}" ]; then
+    export UV_PROJECT_ENVIRONMENT="$RLPD_SCRATCH/venv"
+fi
 export XDG_CACHE_HOME="$RLPD_SCRATCH/xdg-cache"
 
 export MPLCONFIGDIR="$RLPD_SCRATCH/matplotlib"
