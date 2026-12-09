@@ -1,21 +1,28 @@
 # Issue style guide
 
 This guide defines how we write GitHub issues for this project. It
-follows the spirit of the Google developer documentation style guide. An
-issue is written well when the assignee can start working after one read.
+adapts common engineering handbook practice for issue tracking. An issue
+is written well when the assignee understands why the work matters and
+can verify when it is finished.
 
 ## Structure
 
-Write the title as one short imperative sentence without a trailing
-period, for example "Implement the batched linear layer".
+Write the title as a short noun phrase, for example "Failure labels,
+risk model, and classifier metrics". When the issue is blocked, open the
+body with a single line naming the blockers, for example "Blocked by
+#2." The body then has five sections.
 
-The description has three labeled parts.
-
-1. **Context.** One to three sentences on why the task exists and what it
-   builds on.
-2. **Task.** The exact work to do, with permalinks to the relevant code.
-3. **Done when.** Criteria that anyone on the team can verify, such as
-   commands that must pass.
+1. **Why.** A short paragraph on why the work matters and what fails or
+   waits without it. Name the issues that depend on this one.
+2. **What to build.** A bulleted list of deliverables with permalinks to
+   the relevant code. Name this section "What to do" when the work is an
+   investigation rather than code.
+3. **Acceptance criteria.** A task list with checkboxes, one verifiable
+   condition per box, so GitHub shows completion progress.
+4. **Out of scope.** What the issue deliberately excludes, naming the
+   issue where that work belongs.
+5. **References.** Links that help the assignee but are not
+   deliverables. This section is optional.
 
 ## Permalinks
 
@@ -31,34 +38,46 @@ https://github.com/BenjiFazaeli/RLPD-DRL/blob/<full commit hash>/<path>#L<start>
 
 Open every permalink in a browser before you submit the issue and
 confirm that it shows the file and the lines you meant. Link to a commit
-itself with its full URL, for example
-<https://github.com/BenjiFazaeli/RLPD-DRL/commit/1f763d3e3eb3eafc2a9bbb1b3bfeb6913ba11c65>.
+itself with its full URL.
 
 ## Language
 
-Write complete sentences that end with periods. Do not use colons,
-semicolons, hyphens, or metaphors in prose. Verbatim code, file paths,
-URLs, and quoted output are exempt from that rule. Prefer short common
-words and the active voice. Every sentence must tell the assignee
-something they need in order to do the work. Delete any sentence that
-only restates the title or fills space.
+Prose outside lists uses complete sentences that end with periods,
+without colons, semicolons, hyphens, or metaphors. Abbreviated or
+shorthand terms are explained in full the first time they appear in an
+issue. First person plural is allowed, since issues coordinate the team.
+Items inside bulleted lists and task lists may be fragments and may use
+any punctuation. Verbatim code, file paths, URLs, and quoted output are
+always exempt.
 
 ## Example
 
-The issue below shows the expected shape and length.
+Issue [#4](https://github.com/BenjiFazaeli/RLPD-DRL/issues/4) follows
+this guide and serves as the living example. The skeleton is as follows.
 
-> **Title.** Implement the batched linear layer
->
-> **Context.** The learner trains several independent agents in one
-> process, so every layer carries a leading member dimension. The
-> expected batch shapes are defined in
-> [rlpd_fa/types.py at commit 1f763d3](https://github.com/BenjiFazaeli/RLPD-DRL/blob/1f763d3e3eb3eafc2a9bbb1b3bfeb6913ba11c65/rlpd_fa/types.py#L39-L71).
->
-> **Task.** Implement `BatchedLinear.__init__` and
-> `BatchedLinear.forward` as documented in
-> [rlpd_fa/networks.py at commit 1f763d3](https://github.com/BenjiFazaeli/RLPD-DRL/blob/1f763d3e3eb3eafc2a9bbb1b3bfeb6913ba11c65/rlpd_fa/networks.py#L15-L48).
-> Initialize each member with Xavier uniform weights and zero biases.
->
-> **Done when.** `uv run pytest tests/test_networks.py -q` passes, and
-> one test proves that gradients for one member are unaffected by
-> another member's inputs.
+```markdown
+Blocked by #2.
+
+### Why
+
+One short paragraph. What this enables, what breaks without it, which
+issues depend on it.
+
+### What to build
+
+- Deliverable with a [permalink](https://github.com/BenjiFazaeli/RLPD-DRL/blob/<hash>/<path>#L<start>-L<end>)
+- Next deliverable
+
+### Acceptance criteria
+
+- [ ] Verifiable condition
+- [ ] `uv run pytest -q` passes
+
+### Out of scope
+
+What is excluded, and the issue where it belongs.
+
+### References
+
+- Helpful link
+```
