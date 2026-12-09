@@ -69,7 +69,7 @@ class TrainConfig:
     """
 
     task: str
-    seeds: tuple[int, ...] = (0, 1, 2, 3)
+    seeds: tuple[int, ...] = tuple(range(10))
     arms: tuple[tuple[float, float], ...] = (
         ARM_COEFFICIENTS["baseline"],
         ARM_COEFFICIENTS["failure_aware"],
@@ -83,7 +83,7 @@ class TrainConfig:
     offline_ratio: float = 0.5
     eval_interval: int = 10_000
     log_interval: int = 1_000
-    eval_episodes: int = 10
+    eval_episodes: int = 100
     final_eval_episodes: int = 100
     # Learning rates from configs/td_config.py and configs/sac_config.py.
     actor_lr: float = 3e-4
@@ -154,7 +154,7 @@ class TrainConfig:
             "--seeds",
             type=int,
             nargs="+",
-            default=[0, 1, 2, 3],
+            default=list(range(10)),
             help="Per-arm agent seeds.",
         )
         parser.add_argument(
