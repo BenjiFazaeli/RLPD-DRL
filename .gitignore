@@ -1,0 +1,9 @@
+results/
+*.pt
+*.ckpt
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+rlpd-work/
