@@ -149,9 +149,13 @@ written per `docs/issue_style_guide.md`.
   - Pen drop: pen height below the threshold in the environment's own
     reward code.
 - Horizon H: AntMaze 20, Pen 10.
-- Budget: 300k environment steps per run. Evaluate every 10k steps with
-  10 episodes, then 100 episodes at the end. Report D4RL scores as
-  100 * env.get_normalized_score(return).
+- Budget and protocol, matching the RLPD paper: 300k environment
+  steps per run, 10 seeds per arm, and 100 evaluation episodes at every
+  evaluation point (every 10k steps; the paper does not state its
+  interval). Report D4RL scores as
+  100 * env.get_normalized_score(return), which on AntMaze is the
+  percentage of successful trials, and aggregate as mean and standard
+  deviation across seeds as the paper does.
 
 ## 6. Upstream behavior to match
 
@@ -226,14 +230,14 @@ person's results can be combined.
 
 | Job | Task | Agents (arms x seeds) | Steps | Submitted by |
 |---|---|---|---|---|
-| J1 | antmaze-umaze-v2 (canary, first) | 2 x 4 | 300k | WP A |
-| J2 | antmaze-umaze-diverse-v2 | 2 x 4 | 300k | WP A |
-| J3 | antmaze-medium-play-v2 | 2 x 4 | 300k | WP A |
-| J4 | antmaze-medium-diverse-v2 | 2 x 4 | 300k | WP B |
-| J5 | antmaze-large-play-v2 | 2 x 4 | 300k | WP B |
-| J6 | antmaze-large-diverse-v2 | 2 x 4 | 300k | WP B |
-| J7 | pen-binary-v0 (or pen-cloned-v1) | 3 x 3, with shaping control | 300k | WP C |
-| J8 | lam sweep (0.1, 1.0) on the task with the most failures | 2 x 4 | 300k | WP C |
+| J1 | antmaze-umaze-v2 (canary, first) | 2 x 10 | 300k | WP A |
+| J2 | antmaze-umaze-diverse-v2 | 2 x 10 | 300k | WP A |
+| J3 | antmaze-medium-play-v2 | 2 x 10 | 300k | WP A |
+| J4 | antmaze-medium-diverse-v2 | 2 x 10 | 300k | WP B |
+| J5 | antmaze-large-play-v2 | 2 x 10 | 300k | WP B |
+| J6 | antmaze-large-diverse-v2 | 2 x 10 | 300k | WP B |
+| J7 | pen-binary-v0 (or pen-cloned-v1) | 3 x 10, with shaping control | 300k | WP C |
+| J8 | lam sweep (0.1, 1.0) on the task with the most failures | 2 x 10 | 300k | WP C |
 | J9 | spare | - | - | WP C |
 
 - Submit jobs with
