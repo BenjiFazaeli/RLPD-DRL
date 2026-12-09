@@ -10,16 +10,17 @@ can verify when it is finished.
 Write the title as a short noun phrase, for example "Failure labels,
 risk model, and classifier metrics". When the issue is blocked, open the
 body with a single line naming the blockers, for example "Blocked by
-#2." The body then has five sections.
+#2." The body then has five sections. Every section heading in an
+issue or a pull request is a single word.
 
 1. **Why.** A short paragraph on why the work matters and what fails or
    waits without it. Name the issues that depend on this one.
-2. **What to build.** A bulleted list of deliverables with permalinks to
-   the relevant code. Name this section "What to do" when the work is an
+2. **Deliverables.** A bulleted list of deliverables with permalinks to
+   the relevant code. Name this section "Steps" when the work is an
    investigation rather than code.
-3. **Acceptance criteria.** A task list with checkboxes, one verifiable
+3. **Criteria.** A task list with checkboxes, one verifiable
    condition per box, so GitHub shows completion progress.
-4. **Out of scope.** What the issue deliberately excludes, naming the
+4. **Exclusions.** What the issue deliberately excludes, naming the
    issue where that work belongs.
 5. **References.** Links that help the assignee but are not
    deliverables. This section is optional.
@@ -63,17 +64,17 @@ Blocked by #2.
 One short paragraph. What this enables, what breaks without it, which
 issues depend on it.
 
-### What to build
+### Deliverables
 
 - Deliverable with a [permalink](https://github.com/BenjiFazaeli/RLPD-DRL/blob/<hash>/<path>#L<start>-L<end>)
 - Next deliverable
 
-### Acceptance criteria
+### Criteria
 
 - [ ] Verifiable condition
 - [ ] `uv run pytest -q` passes
 
-### Out of scope
+### Exclusions
 
 What is excluded, and the issue where it belongs.
 
