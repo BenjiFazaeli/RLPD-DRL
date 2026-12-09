@@ -67,3 +67,10 @@ case ":${LD_LIBRARY_PATH:-}:" in
 esac
 
 unset _RLPD_MESA_PREFIX _RLPD_MAMBA
+
+# mujoco-py on a node with an NVIDIA device refuses to import unless the
+# nvidia driver library directory is on LD_LIBRARY_PATH, and would then
+# compile a separate GPU rendering variant. Physics always steps on the
+# processor and this project never renders, so force the already proven
+# processor build everywhere.
+export MUJOCO_PY_FORCE_CPU=1
