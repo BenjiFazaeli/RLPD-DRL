@@ -20,6 +20,10 @@ dependencies = [
 # The d4rl extra holds the legacy MuJoCo stack (cython<3, mujoco-py,
 # patchelf, D4RL from git) and is filled in by the environment work package.
 d4rl = []
+warp = [
+    "mujoco-warp",
+    "gymnasium-robotics",
+]
 ogbench = [
     "ogbench",
 ]
