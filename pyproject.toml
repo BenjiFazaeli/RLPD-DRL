@@ -17,9 +17,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The d4rl extra holds the legacy MuJoCo stack (cython<3, mujoco-py,
-# patchelf, D4RL from git) and is filled in by the environment work package.
-d4rl = []
+# The legacy MuJoCo stack for the original benchmark. mujoco-py
+# compiles on first import and needs the MuJoCo 2.1.0 binaries plus GL
+# headers; scripts/setup_env.sh prepares both.
+d4rl = [
+    "cython<3",
+    "mujoco-py>=2.1,<2.2",
+    "patchelf",
+    "d4rl",
+]
 warp = [
     "mujoco-warp",
     "gymnasium-robotics",
@@ -59,3 +65,20 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv.sources]
+d4rl = { git = "https://github.com/Farama-Foundation/D4RL" }
+
+# D4RL's own metadata drags in dm_control and mjrl, which AntMaze does
+# not need; this override keeps the install to what the mazes use.
+[[tool.uv.dependency-metadata]]
+name = "d4rl"
+version = "1.1"
+requires-dist = [
+    "gym",
+    "numpy",
+    "mujoco-py",
+    "h5py",
+    "termcolor",
+    "click",
+]
