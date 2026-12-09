@@ -295,20 +295,63 @@ def _normalized_score(env: types.EnvAdapter, undiscounted: float) -> float:
     return 100.0 * float(score_fn(undiscounted))
 
 
+class _ZeroRisk:
+    """A RiskModel for pure baseline jobs; zero risk, no learning."""
+
+    def prob(self, obs: torch.Tensor, act: torch.Tensor) -> torch.Tensor:
+        """Returns zeros of shape [S, N]."""
+        return torch.zeros(obs.shape[0], obs.shape[1], device=obs.device)
+
+    def update(self, batch: types.Batch) -> dict[str, float]:
+        """Does nothing and reports nothing."""
+        del batch
+        return {}
+
+
+def _zero_labels(
+    failed_cur: np.ndarray,
+    failed_next: np.ndarray,
+    terminated: bool,
+    horizon: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Returns all-invalid labels for pure baseline jobs.
+
+    Args:
+        failed_cur: Bool array of shape [L].
+        failed_next: Bool array of shape [L].
+        terminated: Whether the episode truly terminated.
+        horizon: Window length H.
+
+    Returns:
+        Zero labels and zero validity of shape [L].
+    """
+    del failed_next, terminated, horizon
+    size = len(failed_cur)
+    return (
+        np.zeros(size, dtype=np.float32),
+        np.zeros(size, dtype=np.float32),
+    )
+
+
 def run(cfg: config.TrainConfig) -> None:
     """Builds all components for a benchmark task and trains.
+
+    A job whose arms are all (0, 0) is a pure baseline run and needs no
+    failure machinery, so it uses a zero risk model and writes no
+    labels; that keeps the port-validation canary independent of the
+    predictor work.
 
     Args:
         cfg: The training configuration.
     """
     from rlpd_fa.data import offline as offline_module
     from rlpd_fa.envs import d4rl_env
-    from rlpd_fa.failure import labels, predictor
 
     torch.manual_seed(cfg.seeds[0])
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
 
+    baseline_only = all(lam == 0.0 and coef == 0.0 for lam, coef in cfg.arms)
     offline_data = offline_module.load_offline(cfg.task)
     envs: list[types.EnvAdapter] = []
     eval_envs: list[types.EnvAdapter] = []
@@ -318,16 +361,23 @@ def run(cfg: config.TrainConfig) -> None:
         eval_envs.append(d4rl_env.make_env(cfg.task, seed + 42))
     obs_dim = offline_data.observations.shape[1]
     act_dim = offline_data.actions.shape[1]
-    risk_model = predictor.BatchedRiskModel(
-        cfg.num_agents,
-        obs_dim,
-        act_dim,
-        cfg.hidden_dims,
-        cfg.risk_lr,
-        torch.device(cfg.device),
-    )
+    if baseline_only:
+        risk_model: types.RiskModel = _ZeroRisk()
+        label_fn: LabelFn = _zero_labels
+    else:
+        from rlpd_fa.failure import labels, predictor
+
+        risk_model = predictor.BatchedRiskModel(
+            cfg.num_agents,
+            obs_dim,
+            act_dim,
+            cfg.hidden_dims,
+            cfg.risk_lr,
+            torch.device(cfg.device),
+        )
+        label_fn = labels.label_episode
     agent = learner_module.RLPDLearner(cfg, obs_dim, act_dim, risk_model)
-    train(cfg, agent, envs, eval_envs, offline_data, labels.label_episode)
+    train(cfg, agent, envs, eval_envs, offline_data, label_fn)
 
 
 def main() -> None:
