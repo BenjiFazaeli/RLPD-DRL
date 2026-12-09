@@ -1,7 +1,8 @@
 """Generates and optionally submits the Slurm jobs of the run matrix.
 
 Builds sbatch invocations for the jobs in
-``docs/implementation_spec.md`` section 9, passing every path as a
+``docs/implementation_spec.md`` section 9 (J7 is dropped there),
+passing every path as a
 command-line argument (never in #SBATCH lines) and honoring
 RLPD_SLURM_ACCOUNT and RLPD_GPU_PARTITION when set. GPU jobs request
 the cuda13 node feature, which excludes the cards the CUDA 13 torch
@@ -42,20 +43,6 @@ JOBS: dict[str, list[list[str]]] = {
     ]
     for i, task in enumerate(_ANTMAZE)
 }
-JOBS["J7"] = [
-    [
-        "--task",
-        "pen-binary-v0",
-        "--job-id",
-        "J7",
-        "--seeds",
-        *[str(s) for s in range(10)],
-        "--arms",
-        "baseline",
-        "failure_aware",
-        "shaping_control",
-    ]
-]
 JOBS["J8"] = [
     [
         "--task",

@@ -247,7 +247,7 @@ person's results can be combined.
 | J4 | antmaze-medium-diverse-v2 | 2 x 10 | 300k | WP B |
 | J5 | antmaze-large-play-v2 | 2 x 10 | 300k | WP B |
 | J6 | antmaze-large-diverse-v2 | 2 x 10 | 300k | WP B |
-| J7 | pen-binary-v0 (or pen-cloned-v1) | 3 x 10, with shaping control | 300k | WP C |
+| J7 | dropped (see section 5 on Adroit) | - | - | - |
 | J8 | lam sweep (0.1, 1.0) on the task with the most failures | 2 x 10 | 300k | WP C |
 | J9 | spare | - | - | WP C |
 
