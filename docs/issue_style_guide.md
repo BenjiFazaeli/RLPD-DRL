@@ -81,3 +81,10 @@ What is excluded, and the issue where it belongs.
 
 - Helpful link
 ```
+
+## Commits
+
+Every commit that advances an issue gets a one line comment on that
+issue, linking the commit by its full URL and explaining the change.
+When a body of work ends in a pull request, add one more comment on the
+issue linking that pull request.
