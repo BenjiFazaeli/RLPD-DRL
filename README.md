@@ -59,11 +59,11 @@ The predicted risk enters the actor objective as a penalty.
 ```math
 \mathcal{L}_{\mathrm{actor}}(\theta) = \mathbb{E}_{s \sim \mathcal{D},\, a \sim \pi_\theta}
 \left[ \alpha \log \pi_\theta(a \mid s) - \bar{Q}(s, a) + \lambda\, \kappa\, p_\psi(s, a) \right],
-\qquad \kappa = \operatorname{sg}\!\left(\mathbb{E}\left[\lvert \bar{Q}(s, a) \rvert\right]\right)
+\qquad \kappa = \mathrm{sg}\left(\mathbb{E}\left[\lvert \bar{Q}(s, a) \rvert\right]\right)
 ```
 
 Here $\bar{Q}$ is the mean of the critic ensemble, $\alpha$ is the SAC
-temperature, and $\operatorname{sg}$ stops gradients. The factor
+temperature, and $\mathrm{sg}$ stops gradients. The factor
 $\kappa$ keeps $\lambda$ comparable across tasks and training stages,
 and the same normalization of an auxiliary actor term by the critic
 magnitude is used by Fujimoto and Gu (2021) in their minimalist offline
