@@ -4,12 +4,10 @@ version = "0.1.0"
 description = "Failure-aware RLPD: a PyTorch port of RLPD with a learned failure predictor."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.10"
 dependencies = [
     "torch>=2.0,<3",
-    "numpy<2",
-    "gym==0.23.1",
-    "h5py",
+    "numpy",
     "scikit-learn",
     "pandas",
     "matplotlib",
@@ -17,14 +15,19 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The legacy MuJoCo stack for the original benchmark. mujoco-py
-# compiles on first import and needs the MuJoCo 2.1.0 binaries plus GL
-# headers; scripts/setup_env.sh prepares both.
+# The legacy MuJoCo stack for the original benchmark. It runs on
+# Python 3.10 only, so every entry carries a Python version marker.
+# mujoco-py compiles on first import and needs the MuJoCo 2.1.0
+# binaries plus GL headers; scripts/setup_env.sh prepares both. The core
+# package needs none of these and installs on any supported Python.
 d4rl = [
-    "cython<3",
-    "mujoco-py>=2.1,<2.2",
-    "patchelf",
-    "d4rl",
+    "numpy<2; python_version < '3.11'",
+    "gym==0.23.1; python_version < '3.11'",
+    "h5py; python_version < '3.11'",
+    "cython<3; python_version < '3.11'",
+    "mujoco-py>=2.1,<2.2; python_version < '3.11'",
+    "patchelf; python_version < '3.11'",
+    "d4rl; python_version < '3.11'",
 ]
 warp = [
     "mujoco-warp",

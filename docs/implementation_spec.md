@@ -62,19 +62,27 @@ written per `docs/issue_style_guide.md`.
 
 ## 3. Python environment (uv)
 
-- Python 3.10, managed by uv. `uv sync` installs the package, base
-  dependencies, and the dev group. Extras: `uv sync --extra d4rl` (legacy
-  MuJoCo stack) and `--extra ogbench` (fallback benchmark). Dependency
-  group: `notebook`. Run all Python through `uv run`. Commit `uv.lock`.
-- Base: torch 2.x (the PyPI Linux wheels include CUDA; confirm
-  `torch.cuda.is_available()` on a GPU node), `numpy<2`, `gym==0.23.1`,
-  h5py, scikit-learn, pandas, matplotlib, tqdm. Dev: pytest, ruff.
-  Notebook: jupyterlab, ipywidgets, nbconvert.
-- `d4rl` extra: `cython<3`, `mujoco-py>=2.1,<2.2`, `patchelf`, and D4RL from
-  `git+https://github.com/Farama-Foundation/D4RL`. Replace D4RL's own
-  dependency list through `[[tool.uv.dependency-metadata]]` so only what
-  AntMaze needs is installed (no pybullet). Drop to `numpy<1.24` only if old
-  code hits removed numpy aliases.
+- Python 3.10 for all project work, managed by uv and pinned in
+  `.python-version`. The package declares `requires-python = ">=3.10"` so
+  that its core also installs on newer interpreters such as the one in
+  Google Colab. `uv sync` installs the package, the base dependencies, and
+  the dev group. The extras are `--extra d4rl` for the legacy MuJoCo stack
+  and `--extra ogbench` for the fallback benchmark, and the dependency group
+  `notebook` holds the notebook tools. Run all Python through `uv run`.
+  Commit `uv.lock`.
+- Base dependencies are `torch` 2.x, `numpy`, `scikit-learn`, `pandas`,
+  `matplotlib`, and `tqdm`. The PyPI Linux wheels of `torch` include CUDA,
+  so confirm `torch.cuda.is_available()` on a GPU node. The dev group holds
+  `pytest` and `ruff`, and the notebook group holds `jupyterlab`,
+  `ipywidgets`, and `nbconvert`.
+- The `d4rl` extra holds `numpy<2`, `gym==0.23.1`, `h5py`, `cython<3`,
+  `mujoco-py>=2.1,<2.2`, `patchelf`, and D4RL from
+  `git+https://github.com/Farama-Foundation/D4RL`. This stack runs on
+  Python 3.10 only, so every entry carries the marker
+  `python_version < '3.11'`. D4RL's own dependency list is replaced through
+  `[[tool.uv.dependency-metadata]]` so that only what AntMaze needs is
+  installed, without pybullet. Drop to `numpy<1.24` only if old code hits
+  removed numpy aliases.
 - mujoco-py compiles itself on first import. It needs:
   - the MuJoCo 2.1.0 binaries (`mujoco210-linux-x86_64.tar.gz` from the
     deepmind/mujoco GitHub releases) in `$MUJOCO_PY_MUJOCO_PATH`;
