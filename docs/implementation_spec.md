@@ -256,3 +256,12 @@ person's results can be combined.
   `source scripts/env.sh`.
 - If the umaze canary is still at 0% success after ~100k steps, stop all
   jobs and investigate.
+- Walltime sizing (measured 2026-12-09 on L40S, umaze, 20k-step probes):
+  a 2 x 10 job runs one 10k-step slice plus evaluation in 4491 s and
+  projects to ~38 h, over the 16 h cap; a 2 x 5 job runs the same slice
+  in 1652 s and projects to ~14 h worst case (~12 h at steady state).
+  Each J1-J6 row therefore also exists as half jobs `J1a`/`J1b` ...
+  `J6a`/`J6b` (seeds 0-4 and 5-9), with both arms sharing one device
+  inside every half. `make_jobs.py --compile` passes the opt-in
+  torch.compile knob through to training; compiled jobs need a
+  revalidation canary before their results are trusted.

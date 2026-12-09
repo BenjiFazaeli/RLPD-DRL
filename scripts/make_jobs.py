@@ -27,6 +27,11 @@ _ANTMAZE = [
 ]
 
 # Job id -> list of train argument lists (J8 expands to two jobs).
+# Each benchmark job also exists as two half jobs, suffixed a and b,
+# with five seeds each; both arms still share one device inside every
+# half, so the pairing stays fair while each job fits the sixteen hour
+# walltime cap (throughput measurements in implementation spec
+# section 9).
 JOBS: dict[str, list[list[str]]] = {
     f"J{i + 1}": [
         [
@@ -43,6 +48,21 @@ JOBS: dict[str, list[list[str]]] = {
     ]
     for i, task in enumerate(_ANTMAZE)
 }
+for _i, _task in enumerate(_ANTMAZE):
+    for _suffix, _lo in (("a", 0), ("b", 5)):
+        JOBS[f"J{_i + 1}{_suffix}"] = [
+            [
+                "--task",
+                _task,
+                "--job-id",
+                f"J{_i + 1}{_suffix}",
+                "--seeds",
+                *[str(s) for s in range(_lo, _lo + 5)],
+                "--arms",
+                "baseline",
+                "failure_aware",
+            ]
+        ]
 JOBS["J8"] = [
     [
         "--task",
@@ -126,10 +146,17 @@ def main() -> None:
     parser.add_argument("--cpus", type=int, default=9)
     parser.add_argument("--mem", default="48G")
     parser.add_argument("--time", default="16:00:00")
+    parser.add_argument(
+        "--compile",
+        action="store_true",
+        help="Pass --compile to rlpd_fa.train.",
+    )
     args = parser.parse_args()
 
     for job_id in args.jobs:
         for train_args in JOBS[job_id]:
+            if args.compile:
+                train_args = [*train_args, "--compile"]
             command = _sbatch_command(train_args, args)
             if args.submit:
                 subprocess.run(command, check=True)
