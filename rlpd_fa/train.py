@@ -352,7 +352,9 @@ def run(cfg: config.TrainConfig) -> None:
     torch.backends.cudnn.allow_tf32 = True
 
     baseline_only = all(lam == 0.0 and coef == 0.0 for lam, coef in cfg.arms)
-    offline_data = offline_module.load_offline(cfg.task)
+    offline_data = offline_module.load_offline(
+        cfg.task, include_bc_data=cfg.include_bc_data
+    )
     envs: list[types.EnvAdapter] = []
     eval_envs: list[types.EnvAdapter] = []
     for i in range(cfg.num_agents):

@@ -107,8 +107,25 @@ uv run pytest -q
 
 ## Data
 
-This section will describe offline dataset generation or download once
-the benchmark is selected.
+The AntMaze datasets download automatically through d4rl on first use
+into `$D4RL_DATASET_DIR`. The whole legacy MuJoCo stack comes from the
+`d4rl` extra.
+
+```bash
+source scripts/env.sh
+source scripts/setup_env.sh
+uv sync --extra d4rl
+source scripts/setup_env.sh
+```
+
+The second `source scripts/setup_env.sh` lets the script install the
+`mj_envs` fork for the optional Adroit pen task into the freshly
+created environment; re-sourcing is otherwise harmless. The pen task
+additionally needs the AWAC demonstration files `pen2_sparse.npy` and
+`pen_bc_sparse4.npy` in `$RLPD_DATA_DIR/awac-data`. The reference RLPD
+README distributes them through a Google Drive link that currently
+returns a not found error, so the offline loader raises an error naming
+the expected path until the files are placed there by hand.
 
 ## Running experiments
 

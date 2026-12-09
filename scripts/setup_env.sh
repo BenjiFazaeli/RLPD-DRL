@@ -8,6 +8,15 @@
 # environment module provides Mesa, and Mesa releases after classic
 # OSMesa was removed do not ship libOSMesa.
 #
+# For the optional pen-binary-v0 task this script also installs the
+# mj_envs fork from the reference README as an editable package from a
+# recursive clone on scratch. Its setup.py packages no XML assets, no
+# Adroit meshes (a git submodule), and not even mj_envs/utils (which has
+# no __init__.py), so a wheel built from the git source cannot load the
+# environments; the editable install is the only route that works. The
+# step runs only once the project venv exists, so on a fresh machine
+# re-source this script after `uv sync --extra d4rl`.
+#
 # Usage: source scripts/setup_env.sh
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
@@ -66,7 +75,35 @@ case ":${LD_LIBRARY_PATH:-}:" in
         ;;
 esac
 
+# The mj_envs fork pins the commit the lockfile era was tested against,
+# so re-sourcing never silently tracks upstream.
+_RLPD_MJ_ENVS_SRC="$RLPD_SCRATCH/src/mj_envs"
+_RLPD_MJ_ENVS_COMMIT="ce2d73bb6b3f1114465553eeaaa2f86fc1daf1ea"
+_RLPD_VENV_PY="${UV_PROJECT_ENVIRONMENT:-}/bin/python"
+
+if [ ! -f "$_RLPD_MJ_ENVS_SRC/setup.py" ]; then
+    echo "setup_env.sh: cloning the mj_envs fork (with submodules)" >&2
+    mkdir -p "$RLPD_SCRATCH/src"
+    git clone --quiet "https://github.com/philipjball/mj_envs.git" \
+        "$_RLPD_MJ_ENVS_SRC"
+    git -C "$_RLPD_MJ_ENVS_SRC" checkout --quiet "$_RLPD_MJ_ENVS_COMMIT"
+    git -C "$_RLPD_MJ_ENVS_SRC" submodule --quiet update --init --recursive
+fi
+
+# uv sync removes packages the lockfile does not know, so reinstall the
+# editable package whenever it has gone missing. --no-deps keeps pip from
+# downgrading mujoco-py to the fork's stale <2.1 pin.
+if [ -x "$_RLPD_VENV_PY" ] && [ -f "$_RLPD_MJ_ENVS_SRC/setup.py" ] \
+    && ! "$_RLPD_VENV_PY" -c "import importlib.util, sys; \
+sys.exit(0 if importlib.util.find_spec('mj_envs') else 1)" \
+        >/dev/null 2>&1; then
+    echo "setup_env.sh: installing mj_envs into the project venv" >&2
+    uv pip install --python "$_RLPD_VENV_PY" --no-deps --quiet \
+        -e "$_RLPD_MJ_ENVS_SRC"
+fi
+
 unset _RLPD_MESA_PREFIX _RLPD_MAMBA
+unset _RLPD_MJ_ENVS_SRC _RLPD_MJ_ENVS_COMMIT _RLPD_VENV_PY
 
 # mujoco-py on a node with an NVIDIA device refuses to import unless the
 # nvidia driver library directory is on LD_LIBRARY_PATH, and would then
