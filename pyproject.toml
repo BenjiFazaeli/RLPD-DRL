@@ -21,11 +21,14 @@ dependencies = [
 # binaries plus GL headers; scripts/setup_env.sh prepares both. The core
 # package needs none of these and installs on any supported Python.
 d4rl = [
-    "cython<3",
-    "mujoco-py>=2.1,<2.2",
-    "patchelf",
-    "d4rl",
-    "mjrl",
+    "numpy<2; python_version < '3.11'",
+    "gym==0.23.1; python_version < '3.11'",
+    "h5py; python_version < '3.11'",
+    "cython<3; python_version < '3.11'",
+    "mujoco-py>=2.1,<2.2; python_version < '3.11'",
+    "patchelf; python_version < '3.11'",
+    "d4rl; python_version < '3.11'",
+    "mjrl; python_version < '3.11'",
 ]
 warp = [
     "mujoco-warp",

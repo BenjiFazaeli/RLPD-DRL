@@ -3237,11 +3237,14 @@ dependencies = [
 
 [package.optional-dependencies]
 d4rl = [
-    { name = "cython" },
-    { name = "d4rl" },
-    { name = "mjrl" },
-    { name = "mujoco-py" },
-    { name = "patchelf" },
+    { name = "cython", marker = "python_full_version < '3.11'" },
+    { name = "d4rl", marker = "python_full_version < '3.11'" },
+    { name = "gym", marker = "python_full_version < '3.11'" },
+    { name = "h5py", marker = "python_full_version < '3.11'" },
+    { name = "mjrl", marker = "python_full_version < '3.11'" },
+    { name = "mujoco-py", marker = "python_full_version < '3.11'" },
+    { name = "numpy", marker = "python_full_version < '3.11'" },
+    { name = "patchelf", marker = "python_full_version < '3.11'" },
 ]
 ogbench = [
     { name = "ogbench" },
@@ -3264,17 +3267,20 @@ notebook = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cython", marker = "extra == 'd4rl'", specifier = "<3" },
-    { name = "d4rl", marker = "extra == 'd4rl'", git = "https://github.com/Farama-Foundation/D4RL" },
+    { name = "cython", marker = "python_full_version < '3.11' and extra == 'd4rl'", specifier = "<3" },
+    { name = "d4rl", marker = "python_full_version < '3.11' and extra == 'd4rl'", git = "https://github.com/Farama-Foundation/D4RL" },
+    { name = "gym", marker = "python_full_version < '3.11' and extra == 'd4rl'", specifier = "==0.23.1" },
     { name = "gymnasium-robotics", marker = "extra == 'warp'" },
+    { name = "h5py", marker = "python_full_version < '3.11' and extra == 'd4rl'" },
     { name = "matplotlib" },
-    { name = "mjrl", marker = "extra == 'd4rl'", git = "https://github.com/aravindr93/mjrl" },
-    { name = "mujoco-py", marker = "extra == 'd4rl'", specifier = ">=2.1,<2.2" },
+    { name = "mjrl", marker = "python_full_version < '3.11' and extra == 'd4rl'", git = "https://github.com/aravindr93/mjrl" },
+    { name = "mujoco-py", marker = "python_full_version < '3.11' and extra == 'd4rl'", specifier = ">=2.1,<2.2" },
     { name = "mujoco-warp", marker = "extra == 'warp'" },
     { name = "numpy" },
+    { name = "numpy", marker = "python_full_version < '3.11' and extra == 'd4rl'", specifier = "<2" },
     { name = "ogbench", marker = "extra == 'ogbench'" },
     { name = "pandas" },
-    { name = "patchelf", marker = "extra == 'd4rl'" },
+    { name = "patchelf", marker = "python_full_version < '3.11' and extra == 'd4rl'" },
     { name = "scikit-learn" },
     { name = "torch", specifier = ">=2.0,<3" },
     { name = "tqdm" },
