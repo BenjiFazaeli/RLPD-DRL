@@ -7,7 +7,13 @@ These tests need the d4rl extra and the simulator setup from
 import numpy as np
 import pytest
 
-d4rl = pytest.importorskip("d4rl")
+# importorskip only catches ImportError, but without the GL setup from
+# scripts/setup_env.sh importing d4rl dies compiling mujoco-py bindings,
+# so any failure to import skips the module.
+try:
+    import d4rl  # noqa: F401
+except Exception as exc:
+    pytest.skip(f"d4rl stack unavailable: {exc}", allow_module_level=True)
 
 from rlpd_fa.data import offline  # noqa: E402
 from rlpd_fa.envs import d4rl_env, failure_events  # noqa: E402

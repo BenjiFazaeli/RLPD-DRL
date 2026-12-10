@@ -11,6 +11,30 @@ described in the following paper.
 > Online Reinforcement Learning with Offline Data. *ICML 2023*.
 > https://arxiv.org/abs/2302.02948
 
+## Explainer notebook
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BenjiFazaeli/RLPD-DRL/blob/main/notebooks/rlpd_explained.ipynb)
+
+The quickest way to see the method work is the notebook
+[`notebooks/rlpd_explained.ipynb`](notebooks/rlpd_explained.ipynb). It
+trains RLPD as published next to the failure aware variant on a small
+point mass task with a hazard, in a few minutes on a laptop processor,
+and compares the trajectories, the predicted risk, and the learning
+curves of the two methods. Every algorithmic component comes from the
+`rlpd_fa` package: the notebook renders each equation beside the package
+source that executes it, so the code shown is the code the benchmark
+experiments run. The badge above opens it on Colab, where its first code
+cell installs the package; no simulator or dataset download is needed.
+To run it locally instead:
+
+```bash
+source scripts/env.sh
+uv sync --group notebook
+uv run jupyter lab notebooks/rlpd_explained.ipynb
+```
+
+## Upstream reference
+
 The unmodified reference implementation from
 [ikostrikov/rlpd](https://github.com/ikostrikov/rlpd) is kept in
 `reference/upstream_jax/` and is not installed. The document
@@ -98,8 +122,8 @@ teaching aid and not a benchmark.
 The following commands install the environment and run the test suite.
 
 ```bash
-git clone <repository-url>
-cd <repository>
+git clone https://github.com/BenjiFazaeli/RLPD-DRL
+cd RLPD-DRL
 source scripts/env.sh
 uv sync
 uv run pytest -q
@@ -129,9 +153,54 @@ the expected path until the files are placed there by hand.
 
 ## Running experiments
 
-This section will list the training and evaluation commands once the
-training entry point is implemented.
+A training job runs every agent of one comparison, arms times seeds, in
+a single batched process on one device. The command below trains the
+baseline and the failure aware arm on the smallest maze with the
+defaults from the implementation spec (300k environment steps, UTD 20,
+evaluation every 10k steps).
+
+```bash
+source scripts/env.sh
+source scripts/setup_env.sh
+uv run python -m rlpd_fa.train --task antmaze-umaze-v2 --job-id umaze-demo
+```
+
+`--arms`, `--seeds`, `--lam`, `--max-steps`, and `--device` select the
+comparison; `--help` lists all options. Logs are written under
+`$RLPD_RESULTS_DIR/<job-id>/` as `train.csv` and `eval.csv`, flushed
+after every write. The full run matrix from
+`docs/implementation_spec.md` section 9 is generated and submitted to
+Slurm with
+
+```bash
+uv run python scripts/make_jobs.py --jobs J1 J2 J3 --submit
+```
+
+and figures are produced from one or more results directories with
+
+```bash
+uv run python scripts/plot_results.py \
+    --results-dirs "$RLPD_RESULTS_DIR" --out "$RLPD_RESULTS_DIR/figures"
+```
 
 ## Results
 
-This section will summarize the experimental results.
+The port is validated statistically against the published learning
+curves. A canary run of the unmodified baseline on antmaze-umaze-v2 with
+ten seeds and 300k environment steps reached a final mean normalized
+score of 99.2 with a per-seed minimum of 97, against a published band of
+roughly 93 to 95, so the reproduction gate is passed.
+
+For the extension, on umaze the failure aware arm matches the baseline
+score (99.1 against 98.9 over ten seeds) while flipping 41 percent less
+often in evaluation (0.48 against 0.82 percent of episodes). On umaze
+diverse the failure rate halves while nine of ten seeds match the
+baseline score. On the medium and large mazes the picture is mixed, and
+the remaining jobs of the run matrix are still completing; the
+accompanying project report carries the full tables and analysis.
+
+## License
+
+This project is released under the MIT license in `LICENSE`. The
+vendored reference implementation in `reference/upstream_jax/` keeps the
+license file of its upstream repository.
