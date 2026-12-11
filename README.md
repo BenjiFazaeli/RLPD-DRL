@@ -1,4 +1,18 @@
-# Failure aware RLPD
+# Failure Aware RLPD
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BenjiFazaeli/RLPD-DRL/blob/main/notebooks/rlpd_explained.ipynb)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
+[![PyTorch 2.x](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)](https://pytorch.org)
+[![Tests](https://img.shields.io/badge/tests-82%20passing-brightgreen)](tests/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+![Thirty evaluation rollouts per arm on the point-mass teaching task](assets/trajectories.png)
+
+*Thirty evaluation rollouts per arm from the explainer notebook. Both
+agents reach the goal every time, but the baseline crosses the hazard in
+all thirty episodes while the failure aware agent, trained with a
+learned failure predictor penalizing its actor, detours around it in
+every one.*
 
 This repository contains a PyTorch port of Reinforcement Learning with
 Prior Data (RLPD), extended with a learned failure predictor that
@@ -11,9 +25,7 @@ described in the following paper.
 > Online Reinforcement Learning with Offline Data. *ICML 2023*.
 > https://arxiv.org/abs/2302.02948
 
-## Explainer notebook
-
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/BenjiFazaeli/RLPD-DRL/blob/main/notebooks/rlpd_explained.ipynb)
+## Explainer Notebook
 
 The quickest way to see the method work is the notebook
 [`notebooks/rlpd_explained.ipynb`](notebooks/rlpd_explained.ipynb). It
@@ -23,8 +35,9 @@ and compares the trajectories, the predicted risk, and the learning
 curves of the two methods. Every algorithmic component comes from the
 `rlpd_fa` package: the notebook renders each equation beside the package
 source that executes it, so the code shown is the code the benchmark
-experiments run. The badge above opens it on Colab, where its first code
-cell installs the package; no simulator or dataset download is needed.
+experiments run. The Colab badge at the top of this page opens it in
+the browser, where its first code cell installs the package; no
+simulator or dataset download is needed.
 To run it locally instead:
 
 ```bash
@@ -33,7 +46,7 @@ uv sync --group notebook
 uv run jupyter lab notebooks/rlpd_explained.ipynb
 ```
 
-## Upstream reference
+## Upstream Reference
 
 The unmodified reference implementation from
 [ikostrikov/rlpd](https://github.com/ikostrikov/rlpd) is kept in
@@ -99,7 +112,7 @@ comparison is the main experiment. A further control arm replaces the
 predictor with reward shaping, which subtracts a constant penalty when a
 transition enters a failed state.
 
-## Simulation benchmarks
+## Simulation Benchmarks
 
 The main benchmark is the AntMaze suite from
 [D4RL](https://github.com/Farama-Foundation/D4RL), which stands for
@@ -117,7 +130,7 @@ A separate environment with a point mass in two dimensions and an
 explicit hazard region accompanies the educational notebook. It is a
 teaching aid and not a benchmark.
 
-## Getting started
+## Getting Started
 
 The following commands install the environment and run the test suite.
 
@@ -135,6 +148,9 @@ The AntMaze datasets download automatically through d4rl on first use
 into `$D4RL_DATASET_DIR`. The whole legacy MuJoCo stack comes from the
 `d4rl` extra.
 
+<details>
+<summary><b>MuJoCo stack setup and the optional Adroit pen task</b></summary>
+
 ```bash
 source scripts/env.sh
 source scripts/setup_env.sh
@@ -151,7 +167,9 @@ README distributes them through a Google Drive link that currently
 returns a not found error, so the offline loader raises an error naming
 the expected path until the files are placed there by hand.
 
-## Running experiments
+</details>
+
+## Running Experiments
 
 A training job runs every agent of one comparison, arms times seeds, in
 a single batched process on one device. The command below trains the
@@ -201,6 +219,35 @@ accompanying project report carries the full tables and analysis.
 
 ## License
 
-This project is released under the MIT license in `LICENSE`. The
-vendored reference implementation in `reference/upstream_jax/` keeps the
-license file of its upstream repository.
+This project carries the MIT license of the RLPD reference
+implementation, reproduced below and in `LICENSE`. The vendored copy in
+`reference/upstream_jax/` keeps its own identical license file.
+
+<details>
+<summary><b>Full license text</b></summary>
+
+```text
+MIT License
+
+Copyright (c) 2022 Ilya Kostrikov, Philip J. Ball, Laura Smith
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+</details>
